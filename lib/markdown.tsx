@@ -1,6 +1,7 @@
 import type { ElementType, ReactNode } from "react";
 
 function safeUrl(value: string) {
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
   try {
     const url = new URL(value);
     return ["https:", "http:", "mailto:"].includes(url.protocol) ? url.href : undefined;
@@ -10,7 +11,7 @@ function safeUrl(value: string) {
 }
 
 function inline(text: string, keyPrefix: string): ReactNode[] {
-  const pattern = /(\x60[^\x60]+\x60|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\*[^*\n]+\*|_[^_\n]+_|\[[^\]]+\]\([^)]+\)|!\[[^\]]*\]\([^)]+\))/g;
+  const pattern = /(\x60[^\x60]+\x60|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|==[^=\n]+==|\*[^*\n]+\*|_[^_\n]+_|\[\[[^\]]+\]\]|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
   const nodes: ReactNode[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
@@ -22,7 +23,14 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     if (token.charCodeAt(0) === 96) nodes.push(<code key={key}>{token.slice(1, -1)}</code>);
     else if (token.startsWith("**") || token.startsWith("__")) nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
     else if (token.startsWith("~~")) nodes.push(<del key={key}>{token.slice(2, -2)}</del>);
+    else if (token.startsWith("==")) nodes.push(<mark key={key}>{token.slice(2, -2)}</mark>);
     else if (token.startsWith("*") || token.startsWith("_")) nodes.push(<em key={key}>{token.slice(1, -1)}</em>);
+    else if (token.startsWith("[[")) {
+      const [target, alias] = token.slice(2, -2).split("|");
+      const label = alias?.trim() || target.trim();
+      const href = "/blogs/" + slugify(target.trim());
+      nodes.push(<a key={key} className="markdown-wikilink" href={href} title={`Open ${target.trim()}`}>{label}</a>);
+    }
     else {
       const image = token.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
       const link = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
@@ -75,7 +83,8 @@ export function renderMarkdown(markdown: string): ReactNode[] {
     const heading = line.match(/^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
     if (heading) {
       const Tag = ("h" + heading[1].length) as ElementType;
-      output.push(<Tag key={id}>{inline(heading[2], id)}</Tag>);
+      const headingText = heading[2].replace(/!?(\[[^\]]*\])\([^)]+\)/g, "$1").replace(/[\*_~`]/g, "");
+      output.push(<Tag key={id} id={slugify(headingText)}>{inline(heading[2], id)}</Tag>);
       index++;
       continue;
     }
@@ -85,7 +94,31 @@ export function renderMarkdown(markdown: string): ReactNode[] {
     if (/^ {0,3}>/.test(line)) {
       const quote: string[] = [];
       while (index < lines.length && /^ {0,3}>/.test(lines[index])) quote.push(lines[index++].replace(/^ {0,3}>\s?/, ""));
-      output.push(<blockquote key={id}>{renderMarkdown(quote.join("\n"))}</blockquote>);
+      const callout = quote[0]?.match(/^\[!([\w-]+)\]([+-])?(?:\s+(.*))?$/);
+      if (callout) {
+        const type = callout[1].toLowerCase();
+        const title = callout[3] || callout[1].replace(/-/g, " ");
+        const body = quote.length > 1 ? renderMarkdown(quote.slice(1).join("\n")) : null;
+        output.push(callout[2]
+          ? <details key={id} className="markdown-callout" data-callout={type} open={callout[2] === "+"}>
+              <summary className="markdown-callout-title">{title}</summary>{body}
+            </details>
+          : <blockquote key={id} className="markdown-callout" data-callout={type}>
+              <strong className="markdown-callout-title">{title}</strong>{body}
+            </blockquote>);
+      } else output.push(<blockquote key={id}>{renderMarkdown(quote.join("\n"))}</blockquote>);
+      continue;
+    }
+
+    if (line.includes("|") && index + 1 < lines.length && /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[index + 1])) {
+      const cells = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+      const headers = cells(line);
+      const alignments = cells(lines[index + 1]).map((cell) => cell.startsWith(":") ? (cell.endsWith(":") ? "center" : "left") : cell.endsWith(":") ? "right" : undefined);
+      index += 2;
+      const rows: string[][] = [];
+      while (index < lines.length && lines[index].includes("|") && lines[index].trim()) rows.push(cells(lines[index++]));
+      output.push(<div className="markdown-table-scroll" key={id}><table><thead><tr>{headers.map((header, cell) => <th key={`${id}-h-${cell}`} style={{ textAlign: alignments[cell] }}>{inline(header, `${id}-h-${cell}`)}</th>)}</tr></thead>
+        <tbody>{rows.map((row, rowIndex) => <tr key={`${id}-r-${rowIndex}`}>{headers.map((_, cell) => <td key={`${id}-${rowIndex}-${cell}`} style={{ textAlign: alignments[cell] }}>{inline(row[cell] ?? "", `${id}-${rowIndex}-${cell}`)}</td>)}</tr>)}</tbody></table></div>);
       continue;
     }
 
@@ -97,7 +130,11 @@ export function renderMarkdown(markdown: string): ReactNode[] {
         const item = lines[index].match(/^(\s*)([-+*]|\d+[.)])\s+(.+)$/);
         if (!item || /^\d/.test(item[2]) !== ordered) break;
         const itemKey = id + "-" + items.length;
-        items.push(<li key={itemKey}>{inline(item[3], itemKey)}</li>);
+        const task = !ordered && item[3].match(/^\[([ xX])\]\s+(.*)$/);
+        items.push(<li key={itemKey} className={task ? "markdown-task" : undefined}>
+          {task && <input type="checkbox" checked={task[1].toLowerCase() === "x"} disabled readOnly aria-label={task[1].toLowerCase() === "x" ? "Completed task" : "Incomplete task"} />}
+          {inline(task ? task[2] : item[3], itemKey)}
+        </li>);
         index++;
       }
       output.push(ordered ? <ol key={id}>{items}</ol> : <ul key={id}>{items}</ul>);

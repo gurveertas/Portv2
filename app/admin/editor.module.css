@@ -97,20 +97,65 @@
 .checkbox input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent); }
 .fields label small { color: var(--muted); font-weight: 400; }
 .blogEditor { display: grid; gap: 1rem; margin-block: 1rem 1.5rem; padding: clamp(0.85rem, 2.5vw, 1.25rem); border: 1px solid var(--border); border-radius: 0.85rem; background: var(--field); }
+.blogWorkspaceShell { width: min(100% - 2rem, 92rem); max-width: 92rem; }
+.workspaceHeading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.workspaceHeading h1 { margin: 0.7rem 0 0.3rem !important; }
+.workspaceHeading p { margin: 0; color: var(--muted); }
+.workspaceBack { color: var(--accent); font-size: 0.875rem; font-weight: 700; text-decoration: none; }
+.blogListHeader { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.blogListHeader h2 { margin-bottom: 0.4rem; }
+.blogListHeader .empty { margin: 0; }
+.blogManage { padding: 0.85rem; border-top: 1px solid var(--border); }
+.blogManage > p { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.85rem; }
+.blogManage code { overflow-wrap: anywhere; color: var(--foreground); }
+.blogManageActions, .editorFileActions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+.blogManage .deleteEntry { margin-top: 0.9rem; }
+.blogProperties { border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface); }
+.blogPropertiesHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.84rem; font-weight: 750; }
+.blogPropertiesHeading small { color: var(--muted); font-size: 0.76rem; font-weight: 400; }
 .blogFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+.blogProperties .blogFields { padding: 0.85rem; }
 .editorHeading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.editorHeading h3, .blogListHeading { margin: 0; font-size: 1.05rem; }
+.editorHeading h2, .blogListHeading { margin: 0; font-size: 1.2rem; }
 .editorHeading p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.82rem; }
-.importButton { position: relative; display: inline-flex !important; align-items: center; min-height: 2.35rem; padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 0.55rem; background: var(--surface); cursor: pointer; }
+.importButton { position: relative; display: inline-grid !important; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--border); border-radius: 0.6rem; background: var(--surface); cursor: pointer; }
+.importButton svg, .iconAction svg { width: 1.15rem; height: 1.15rem; }
+.importButton:hover, .iconAction:hover { border-color: var(--accent); color: var(--accent); }
 .importButton input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .markdownToolbar { display: flex; align-items: center; gap: 0.35rem; overflow-x: auto; padding: 0.45rem; border: 1px solid var(--border); border-radius: 0.7rem 0.7rem 0 0; background: var(--surface); }
 .editorTool, .editorModes button { flex: none; min-width: 2.25rem; min-height: 2.15rem; padding: 0.35rem 0.55rem; border: 1px solid transparent; border-radius: 0.45rem; background: transparent; color: var(--foreground); font-size: 0.82rem; font-weight: 650; }
+.editorTool { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0.35rem; }
+.editorTool svg { width: 1.15rem; height: 1.15rem; flex: none; }
+.editorTool:disabled { opacity: 0.5; cursor: wait; }
+.iconAction { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; }
+.imagePicker { display: none !important; }
+.uploadStatus { margin: 0; color: var(--muted); font-size: 0.84rem; }
 .editorTool:hover, .editorModes button:hover { background: var(--tint); color: var(--accent); }
 .editorModes { display: flex; gap: 0.2rem; margin-inline-start: auto; padding-inline-start: 0.5rem; border-inline-start: 1px solid var(--border); }
+.editorModes button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0.35rem; }
+.editorModes svg { width: 1.15rem; height: 1.15rem; }
 .editorModes button[aria-pressed="true"] { background: var(--tint); color: var(--accent); }
-.markdownInput, .blogPreview { min-height: 22rem; margin-top: -1rem; padding: 1rem; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 0.7rem 0.7rem; background: var(--surface); }
-.markdownInput { font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important; font-size: 0.92rem !important; line-height: 1.7 !important; resize: vertical; }
+.markdownWorkspace { display: grid; grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; align-items: stretch; }
+.markdownWorkspace[data-mode="write"] { grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr); }
+.markdownWorkspace[data-mode="write"] .blogPreview, .markdownWorkspace[data-mode="preview"] .markdownInput { display: none; }
+.markdownWorkspace[data-mode="preview"] { grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr); }
+.markdownOutline, .markdownInput, .blogPreview { min-width: 0; min-height: 62vh; max-height: 76vh; border: 1px solid var(--border); border-radius: 0.7rem; background: var(--surface); }
+.markdownOutline { overflow: auto; padding: 0.8rem; }
+.markdownOutline h3 { margin: 0 0 0.65rem; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.markdownOutline p { margin: 0; color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
+.markdownOutline ol { display: grid; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+.markdownOutline li[data-level="2"] { padding-inline-start: 0.6rem; }
+.markdownOutline li[data-level="3"], .markdownOutline li[data-level="4"], .markdownOutline li[data-level="5"], .markdownOutline li[data-level="6"] { padding-inline-start: 1.1rem; }
+.markdownOutline button { width: 100%; overflow: hidden; padding: 0.28rem 0.35rem; border: 0; border-radius: 0.3rem; background: transparent; color: var(--foreground); font-size: 0.78rem; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
+.markdownOutline button:hover { background: var(--tint); color: var(--accent); }
+.markdownInput, .blogPreview { margin: 0; padding: 1rem; overflow: auto; }
+.markdownInput { resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important; font-size: 0.92rem !important; line-height: 1.7 !important; white-space: pre-wrap; }
 .blogPreview { overflow-wrap: anywhere; }
+.blogPreview.markdown-body { font-size: 0.94rem; line-height: 1.7; }
+.blogPreview.markdown-body h1 { font-size: 1.8rem; }
+.blogPreview.markdown-body h2 { font-size: 1.45rem; }
+.blogPreview.markdown-body h3 { font-size: 1.2rem; }
+.blogPreview.markdown-body pre { max-width: 100%; }
 .editorFooter { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; color: var(--muted); font-size: 0.82rem; }
 .blogListHeading { margin-block: 0.5rem; }
 .techColors { min-width: 0; margin: 0; padding: 0.8rem 0.9rem 0.95rem; border: 1px solid var(--border); border-radius: 0.75rem; }
@@ -211,6 +256,13 @@
   .navigation { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fields { grid-template-columns: minmax(0, 1fr); }
   .blogFields { grid-template-columns: minmax(0, 1fr); }
+  .workspaceHeading { align-items: flex-start; flex-direction: column; }
+  .markdownWorkspace, .markdownWorkspace[data-mode="write"], .markdownWorkspace[data-mode="preview"] { grid-template-columns: minmax(0, 1fr); }
+  .markdownOutline, .markdownInput, .blogPreview { min-height: 48vh; max-height: 62vh; }
+  .markdownOutline { min-height: 0; max-height: 12rem; }
+  .markdownWorkspace[data-mode="write"] .blogPreview, .markdownWorkspace[data-mode="preview"] .markdownInput { display: none; }
+  .markdownToolbar { border-radius: 0.7rem 0.7rem 0 0; }
+  .editorFooter { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 420px) {
   .topbarInner { gap: 0.5rem; }

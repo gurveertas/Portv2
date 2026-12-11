@@ -8,7 +8,7 @@ import { groupTechnologies, techCategories, techCategory, techColors, techColor 
 import { socialLinksForProfile } from "../../lib/social-links";
 import { deleteEntry, login, logout, saveEntry, saveProfile } from "./actions";
 import SubmitButton from "./submit-button";
-import { BlogEditor, ExistingBlog } from "./blog-editor";
+import { ExistingBlog } from "./blog-editor";
 import styles from "./editor.module.css";
 
 export const metadata: Metadata = { title: "Portfolio editor", robots: { index: false, follow: false } };
@@ -236,7 +236,7 @@ async function Editor() {
   }
 
   const { profile, entries } = content;
-  const blogs = await db().blogPost.findMany({ orderBy: [{ updatedAt: "desc" }], select: { id: true, title: true, slug: true, excerpt: true, content: true, tags: true, status: true } });
+  const blogs = await db().blogPost.findMany({ orderBy: [{ updatedAt: "desc" }], select: { id: true, title: true, slug: true, status: true, updatedAt: true } });
   const lists = groups.map((group) => ({ ...group, entries: entries.filter((entry) => entry.kind === group.kind) }));
 
   return (
@@ -254,9 +254,10 @@ async function Editor() {
           <ProfileForm profile={profile} />
           {lists.map((list) => <EntrySection key={list.id} {...list} />)}
           <section id="blogs" className={styles.panel} aria-labelledby="blogs-heading">
-            <h2 id="blogs-heading">Blogs</h2>
-            <p className={styles.empty}>Write directly or import a Markdown/text file. Preview your formatting, set a URL slug and tags, and keep posts as drafts or publish them to your portfolio.</p>
-            <BlogEditor />
+            <div className={styles.blogListHeader}>
+              <div><h2 id="blogs-heading">Blogs</h2><p className={styles.empty}>Manage drafts and published articles in the dedicated writing workspace.</p></div>
+              <Link href="/admin/blogs/new" className={styles.primary}>＋ Write a blog</Link>
+            </div>
             <div className={styles.entryList}>
               {blogs.length > 0 && <h3 className={styles.blogListHeading}>Saved articles</h3>}
               {blogs.map((post) => <ExistingBlog key={post.id} post={post} />)}

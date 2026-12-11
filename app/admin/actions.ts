@@ -10,7 +10,7 @@ import { prepareAvatar } from "../../lib/profile-avatar";
 import { techCategory, techColor } from "../../lib/tech-stack";
 import { parseDemoVideo } from "../../lib/demo-video";
 import { parseSocialLink, socialPlatforms } from "../../lib/social-links";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { slugify } from "../../lib/markdown";
 
 function field(data: FormData, name: string, max: number, required = false) {
@@ -179,13 +179,18 @@ export async function deleteEntry(data: FormData) {
   saved();
 }
 
-function savedBlog(slug: string) {
+function savedBlog(slug: string, id: string) {
   updateTag(portfolioContentTag);
   revalidatePath("/");
   revalidatePath("/blogs");
   revalidatePath("/blogs/" + slug);
   revalidatePath("/admin");
-  redirect("/admin?status=blog-saved");
+  revalidatePath("/admin/blogs/" + id);
+  redirect("/admin/blogs/" + id + "?status=blog-saved");
+}
+
+function blogError(id: string, status: string): never {
+  redirect(`${id ? "/admin/blogs/" + id : "/admin/blogs/new"}?status=${status}`);
 }
 
 export async function saveBlog(data: FormData) {
@@ -194,23 +199,24 @@ export async function saveBlog(data: FormData) {
   const title = field(data, "title", 160, true);
   const requestedSlug = field(data, "slug", 180) || slugify(title);
   const slug = slugify(requestedSlug);
-  if (!slug) redirect("/admin?status=blog-slug");
+  if (!slug) blogError(id, "blog-slug");
   const excerpt = field(data, "excerpt", 320);
   const content = field(data, "content", 100_000, true);
   const rawTags = field(data, "tags", 400).split(",").map((tag) => tag.trim().replace(/\s+/g, " ")).filter(Boolean);
   const tags = [...new Map(rawTags.map((tag) => [tag.toLowerCase(), tag])).values()];
-  if (tags.length > 12 || tags.some((tag) => tag.length > 32)) redirect("/admin?status=blog-tags");
+  if (tags.length > 12 || tags.some((tag) => tag.length > 32)) blogError(id, "blog-tags");
   const status: BlogStatus = data.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
   const client = db();
   const existing = id ? await client.blogPost.findUnique({ where: { id }, select: { id: true, publishedAt: true } }) : null;
   if (id && !existing) redirect("/admin?status=missing");
   const conflict = await client.blogPost.findFirst({ where: { slug, ...(id ? { id: { not: id } } : {}) }, select: { id: true } });
-  if (conflict) redirect("/admin?status=blog-slug");
+  if (conflict) blogError(id, "blog-slug");
   const publishedAt = status === "PUBLISHED" ? existing?.publishedAt ?? new Date() : null;
   const blogData = { title, slug, excerpt, content, tags, status, publishedAt };
-  if (id) await client.blogPost.update({ where: { id }, data: blogData });
-  else await client.blogPost.create({ data: blogData });
-  savedBlog(slug);
+  const savedPost = id
+    ? await client.blogPost.update({ where: { id }, data: blogData, select: { id: true } })
+    : await client.blogPost.create({ data: blogData, select: { id: true } });
+  savedBlog(slug, savedPost.id);
 }
 
 export async function deleteBlog(data: FormData) {
@@ -225,4 +231,55 @@ export async function deleteBlog(data: FormData) {
   revalidatePath("/blogs/" + blog.slug);
   revalidatePath("/admin");
   redirect("/admin?status=blog-saved");
+}
+
+function sniffBlogImage(bytes: Uint8Array) {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) return "image/png";
+  if (bytes.length >= 12 && String.fromCharCode(...bytes.subarray(0, 4)) === "RIFF" && String.fromCharCode(...bytes.subarray(8, 12)) === "WEBP") return "image/webp";
+  if (bytes.length >= 6 && ["GIF87a", "GIF89a"].includes(String.fromCharCode(...bytes.subarray(0, 6)))) return "image/gif";
+  return null;
+}
+
+export async function uploadBlogImage(data: FormData): Promise<{ url?: string; error?: string }> {
+  await requireAdmin();
+  const file = data.get("image");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose an image to upload." };
+  if (file.size > 5 * 1024 * 1024) return { error: "Images must be 5 MB or smaller." };
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  const mimeType = sniffBlogImage(bytes);
+  if (!mimeType) return { error: "Use a valid JPEG, PNG, WebP, or GIF image." };
+  const filename = file.name.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(0, 120) || "blog-image";
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) {
+    return { error: "Cloudinary is not configured. Check CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET." };
+  }
+
+  const upload = new FormData();
+  upload.set("file", new Blob([buffer], { type: mimeType }), filename);
+  upload.set("folder", "portfolio/blogs");
+  upload.set("public_id", randomUUID());
+  upload.set("overwrite", "false");
+
+  try {
+    const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { Authorization: `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString("base64")}` },
+      body: upload,
+      signal: AbortSignal.timeout(45_000),
+    });
+    const result = await response.json() as { secure_url?: unknown; error?: { message?: unknown } };
+    if (!response.ok || typeof result.secure_url !== "string") {
+      console.error("Cloudinary blog image upload failed:", response.status, result.error?.message);
+      return { error: response.status === 401 ? "Cloudinary rejected the configured API credentials." : "Cloudinary could not upload this image. Check the Cloudinary account and try again." };
+    }
+    return { url: result.secure_url };
+  } catch (error) {
+    console.error("Cloudinary blog image upload failed:", error instanceof Error ? error.message : "Unknown upload error");
+    return { error: "Could not reach Cloudinary. Check the server connection and try again." };
+  }
 }

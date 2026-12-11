@@ -63,3 +63,11 @@ model BlogPost {
 
   @@index([status, publishedAt])
 }
+
+model BlogImage {
+  id        String   @id @default(cuid())
+  filename  String
+  mimeType  String
+  data      Bytes
+  createdAt DateTime @default(now())
+}
