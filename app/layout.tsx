@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Portfolio",
   description: "Experience, projects, and the tools behind them.",
   verification: {
-    google: "uHMFsRZ4I6TjcvpgxXFfg8ctEDKfap4MkOgbRwi0DPo",
+    google: "P_9iIIMfsOtnbUdTHcntXQ1G5S16hdPMy8NVLh9VJ80",
   },
 };
 
