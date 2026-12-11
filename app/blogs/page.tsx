@@ -26,7 +26,8 @@ export default async function BlogsPage() {
     </header>
     {blogs.length ? <div className="blog-grid">
       {blogs.map((blog) => {
-        const published = blog.publishedAt ?? blog.updatedAt;
+        // Cached server data can deserialize Prisma Date values as ISO strings.
+        const published = new Date(String(blog.publishedAt ?? blog.updatedAt));
         return <article className="blog-card" key={blog.id}>
           <div className="blog-card-meta">
             <time dateTime={published.toISOString()}>

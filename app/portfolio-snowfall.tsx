@@ -13,12 +13,12 @@ export default function PortfolioSnowfall() {
     const toggle = document.getElementById("theme-toggle");
 
     function syncSnowfall() {
-      if (motion.matches) {
+      const dark = getComputedStyle(root).colorScheme === "dark";
+      if (motion.matches || !dark) {
         setColor(null);
         return;
       }
-      const dark = getComputedStyle(root).colorScheme === "dark";
-      setColor(dark ? "rgba(255, 255, 255, 0.8)" : "rgba(230, 110, 155, 0.8)");
+      setColor("rgba(255, 255, 255, 0.8)");
     }
 
     const observer = new MutationObserver(syncSnowfall);

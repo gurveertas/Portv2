@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --footer-day: block;
+  --footer-scenery: none;
   --footer-night: none;
   --background: light-dark(#f7f7f5, #141414);
   --foreground: light-dark(#161616, #f7f7f5);
@@ -12,21 +12,21 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]):not(:has(#theme-toggle:checked)) {
     color-scheme: dark;
-    --footer-day: none;
+    --footer-scenery: block;
     --footer-night: block;
   }
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]):has(#theme-toggle:checked) {
     color-scheme: dark;
-    --footer-day: none;
+    --footer-scenery: block;
     --footer-night: block;
   }
 }
 :root[data-theme="dark"]:not(:has(#theme-toggle:checked)),
 :root[data-theme="light"]:has(#theme-toggle:checked) {
   color-scheme: dark;
-  --footer-day: none;
+  --footer-scenery: block;
   --footer-night: block;
 }
 * { box-sizing: border-box; }
@@ -82,12 +82,12 @@ html[data-dot-cursor] .portfolio-cursor { display: block; }
 }
 .back-to-top:hover { background: var(--foreground); color: var(--background); }
 .footer-scenery {
+  display: var(--footer-scenery);
   position: relative;
   height: clamp(10.5rem, 24vw, 27rem);
   overflow: hidden;
 }
 .footer-scenery img { object-fit: cover; object-position: 50% 65%; }
-.footer-scenery .footer-day { display: var(--footer-day); }
 .footer-scenery .footer-night { display: var(--footer-night); }
 .footer-scenery::after {
   content: "";

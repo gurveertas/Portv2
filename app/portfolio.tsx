@@ -158,8 +158,6 @@ export default function Portfolio({ profile, entries, github }: { profile: Portf
       </main>
       <footer>
         <div className="footer-scenery">
-          <Image className="footer-day" src="/mount-fuji-footer-day.webp" fill sizes="100vw"
-            alt="Sunrise over Mount Fuji and cherry blossoms" />
           <Image className="footer-night" src="/mount-fuji-footer-night.webp" fill sizes="100vw"
             alt="Moonlit Mount Fuji and cherry blossoms" />
         </div>
