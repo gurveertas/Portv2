@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <url>
+       <loc>https://gurveer.vercel.app/</loc>
+       <lastmod>2026-12-11T07:20:40+00:00</lastmod>
+       <priority>1.0000</priority>
+  </url>
+  <url>
+       <loc>https://gurveer.vercel.app/profile-resume/fe260f788ab859af1f5b6d44cd3485419aef95ab65eadcb19b6c69394091dba5</loc>
+       <lastmod>2026-12-11T07:20:40+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://gurveer.vercel.app/blogs</loc>
+       <lastmod>2026-12-11T07:20:40+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://gurveer.vercel.app/blogs/firstblog</loc>
+       <lastmod>2026-12-11T07:20:40+00:00</lastmod>
+       <priority>0.6400</priority>
+  </url>
+</urlset>
