@@ -9,6 +9,7 @@ import { socialLinksForProfile } from "../../lib/social-links";
 import { deleteEntry, login, logout, saveEntry, saveProfile } from "./actions";
 import SubmitButton from "./submit-button";
 import { ExistingBlog } from "./blog-editor";
+import { ThemeButton } from "../theme";
 import styles from "./editor.module.css";
 
 export const metadata: Metadata = { title: "Portfolio editor", robots: { index: false, follow: false } };
@@ -157,6 +158,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <span className={styles.brand}>Portfolio admin</span>
           <div className={styles.actions}>
             <Link href="/" className={styles.secondary}>View portfolio <span aria-hidden="true">↗</span></Link>
+            <ThemeButton />
             {active && <form action={logout}>
               <SubmitButton variant="secondary" pendingLabel="Signing out…">Sign out</SubmitButton>
             </form>}

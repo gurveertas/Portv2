@@ -3,6 +3,7 @@ import type { BlogPost } from "../../generated/prisma/client";
 import { logout } from "./actions";
 import BlogEditor from "./blog-editor";
 import SubmitButton from "./submit-button";
+import { ThemeButton } from "../theme";
 import styles from "./editor.module.css";
 
 type EditablePost = Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "content" | "tags" | "status">;
@@ -23,6 +24,7 @@ export default function BlogWorkspace({ post, status }: { post?: EditablePost; s
         <div className={styles.actions}>
           <Link href="/admin" className={styles.secondary}>All admin sections</Link>
           <Link href="/blogs" className={styles.secondary} target="_blank">View blogs ↗</Link>
+          <ThemeButton />
           <form action={logout}><SubmitButton variant="secondary" pendingLabel="Signing out…">Sign out</SubmitButton></form>
         </div>
       </div>
