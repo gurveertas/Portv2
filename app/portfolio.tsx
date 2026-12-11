@@ -186,6 +186,11 @@ export default function Portfolio({ profile, entries, github, sessionStatus }: {
         </section>
       </main>
       <footer>
+        {profile.quoteEnabled && profile.quote.trim() && <section className="portfolio-quote wrap" aria-label="Closing quote">
+          <p className="eyebrow">A closing thought</p>
+          <span className="portfolio-quote-mark" aria-hidden="true">“</span>
+          <blockquote>{profile.quote}</blockquote>
+        </section>}
         <div className="footer-scenery">
           <Image className="footer-night" src="/mount-fuji-footer-night.webp" fill sizes="100vw"
             alt="Moonlit Mount Fuji and cherry blossoms" />

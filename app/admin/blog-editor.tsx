@@ -175,10 +175,15 @@ export function BlogEditor({ post }: { post?: EditablePost }) {
           <input name="title" required maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Untitled" />
         </label>
         <label>Status
-          <select name="status" value={status} onChange={(event) => setStatus(event.target.value as "DRAFT" | "PUBLISHED")}>
-            <option value="DRAFT">Draft · private</option>
-            <option value="PUBLISHED">Published · public</option>
-          </select>
+          <span className={styles.statusSelectWrap}>
+            <select className={styles.statusSelect} name="status" value={status} onChange={(event) => setStatus(event.target.value as "DRAFT" | "PUBLISHED")}>
+              <option value="DRAFT">Draft</option>
+              <option value="PUBLISHED">Published</option>
+            </select>
+          </span>
+          <small className={styles.statusHint} aria-live="polite">
+            {status === "DRAFT" ? "Private · only visible to you" : "Public · visible on your blog"}
+          </small>
         </label>
       </div>
       <details className={styles.blogProperties}>

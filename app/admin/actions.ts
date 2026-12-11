@@ -124,6 +124,8 @@ export async function saveProfile(data: FormData) {
   const bio = field(data, "bio", 1200);
   const email = field(data, "email", 254);
   const interestInput = field(data, "interests", 1000);
+  const quote = field(data, "quote", 500);
+  const quoteEnabled = data.get("quoteEnabled") === "on";
   const interests = [...new Map(interestInput.split(/\r?\n/)
     .map((interest) => interest.trim().replace(/\s+/g, " "))
     .filter(Boolean)
@@ -132,7 +134,7 @@ export async function saveProfile(data: FormData) {
   if (email && !/^[\w.+%-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) redirect("/admin?status=invalid");
   const buyMeACoffeeUrl = optionalLink(data, "buyMeACoffeeUrl");
 
-  const socialLinks: Record<string, string | string[]> = {};
+  const socialLinks: Record<string, string | string[] | boolean> = {};
   for (const platform of socialPlatforms) {
     const value = field(data, platform.key, 2048);
     if (!value) continue;
@@ -157,7 +159,7 @@ export async function saveProfile(data: FormData) {
 
   const profile = {
     name, bio, email, buyMeACoffeeUrl, ...avatar, ...resume,
-    ...(socialPlatforms.some(({ key }) => data.has(key)) ? { socialLinks: { ...socialLinks, interests } } : {}),
+    ...(socialPlatforms.some(({ key }) => data.has(key)) ? { socialLinks: { ...socialLinks, interests, quote, quoteEnabled } } : {}),
   };
   await db().profile.upsert({ where: { id: 1 }, create: { id: 1, ...profile }, update: profile, select: { id: true } });
   saved();

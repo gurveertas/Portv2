@@ -10,16 +10,22 @@ export const sections = {
   FAQ: "Questions",
 } as const;
 
-export type PortfolioProfile = Pick<Profile, "id" | "name" | "bio" | "email" | "avatarVersion" | "socialLinks" | "resumeVersion" | "buyMeACoffeeUrl"> & { interests: string[] };
+export type PortfolioProfile = Pick<Profile, "id" | "name" | "bio" | "email" | "avatarVersion" | "socialLinks" | "resumeVersion" | "buyMeACoffeeUrl"> & { interests: string[]; quote: string; quoteEnabled: boolean };
 
 const defaultInterests = ["Backend engineering", "AI", "Music", "Fitness", "Reading"];
+const defaultQuote = "Stay curious. Keep building.";
 
-function interestsFromProfileSettings(value: unknown) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return defaultInterests;
-  const interests = (value as Record<string, unknown>).interests;
-  return Array.isArray(interests)
-    ? interests.filter((interest): interest is string => typeof interest === "string").slice(0, 16)
-    : defaultInterests;
+function profileSettingsFromJson(value: unknown) {
+  const settings = value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+  return {
+    interests: Array.isArray(settings.interests)
+      ? settings.interests.filter((interest): interest is string => typeof interest === "string").slice(0, 16)
+      : defaultInterests,
+    quote: typeof settings.quote === "string" ? settings.quote : defaultQuote,
+    quoteEnabled: typeof settings.quoteEnabled === "boolean" ? settings.quoteEnabled : true,
+  };
 }
 
 const sampleProfile: PortfolioProfile = {
@@ -28,6 +34,8 @@ const sampleProfile: PortfolioProfile = {
   bio: "I build for the web. This is a collection of what I’ve worked on, what I’m learning, and the tools I reach for along the way.",
   email: "",
   interests: defaultInterests,
+  quote: defaultQuote,
+  quoteEnabled: true,
   avatarVersion: null,
   socialLinks: null,
   resumeVersion: null,
@@ -66,8 +74,8 @@ async function readContent() {
     client.entry.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
   ]);
   const profile = storedProfile
-    ? { ...storedProfile, interests: interestsFromProfileSettings(storedProfile.socialLinks) }
-    : { id: 1, name: "Your Name", bio: "", email: "", interests: defaultInterests, avatarVersion: null, socialLinks: null, resumeVersion: null, buyMeACoffeeUrl: "https://buymeacoffee.com/gurveer88" };
+    ? { ...storedProfile, ...profileSettingsFromJson(storedProfile.socialLinks) }
+    : { id: 1, name: "Your Name", bio: "", email: "", interests: defaultInterests, quote: defaultQuote, quoteEnabled: true, avatarVersion: null, socialLinks: null, resumeVersion: null, buyMeACoffeeUrl: "https://buymeacoffee.com/gurveer88" };
   return { profile, entries };
 }
 
@@ -77,7 +85,7 @@ export async function getContent({ cached = false } = {}) {
   try {
     if (!cached) return await readContent();
     const databaseKey = createHash("sha256").update(url).digest("hex");
-    return await unstable_cache(readContent, [portfolioContentTag, "profile-interests", databaseKey], {
+    return await unstable_cache(readContent, [portfolioContentTag, "profile-settings-v2", databaseKey], {
       tags: [portfolioContentTag],
       revalidate: 600,
     })();

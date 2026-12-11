@@ -96,6 +96,10 @@ html[data-dot-cursor] .portfolio-cursor { display: block; }
   background: linear-gradient(to bottom, var(--background), transparent 25%);
   pointer-events: none;
 }
+.portfolio-quote { padding-block: clamp(3.25rem, 8vw, 6.5rem); border-top: 1px solid var(--line); text-align: center; }
+.portfolio-quote .eyebrow { margin: 0 0 1.5rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.portfolio-quote-mark { display: block; margin: 0 0 0.8rem; color: var(--muted); font: 5rem/0.65 Georgia, "Times New Roman", serif; }
+.portfolio-quote blockquote { max-width: 32ch; margin: 0 auto; font-size: clamp(1.5rem, 3.7vw, 3rem); font-weight: 650; line-height: 1.25; letter-spacing: -0.045em; text-wrap: balance; }
 .theme-button {
   position: relative;
   flex: none;

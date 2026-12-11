@@ -199,6 +199,14 @@ function ProfileForm({ profile }: { profile: PortfolioProfile }) {
           <textarea name="interests" rows={3} maxLength={1000} defaultValue={profile.interests.join("\n")} placeholder={"Backend engineering\nAI\nMusic"} />
           <small>Enter one interest per line. Up to 16 items.</small>
         </label>
+        <label className={styles.full}>Closing quote
+          <textarea name="quote" rows={2} maxLength={500} defaultValue={profile.quote} placeholder="Stay curious. Keep building." />
+          <small>Shown at the bottom of your portfolio.</small>
+        </label>
+        <label className={`${styles.full} ${styles.quoteToggle}`}>
+          <input type="checkbox" name="quoteEnabled" defaultChecked={profile.quoteEnabled} />
+          <span>Show closing quote</span>
+        </label>
         <label className={styles.full}>Buy Me a Coffee URL
           <input name="buyMeACoffeeUrl" type="url" maxLength={2048} defaultValue={profile.buyMeACoffeeUrl ?? ""} placeholder="https://buymeacoffee.com/yourname" />
           <small>Shows a support button below the session request form.</small>
