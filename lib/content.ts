@@ -10,7 +10,7 @@ export const sections = {
   FAQ: "Questions",
 } as const;
 
-export type PortfolioProfile = Pick<Profile, "id" | "name" | "bio" | "email" | "avatarVersion" | "socialLinks" | "resumeVersion">;
+export type PortfolioProfile = Pick<Profile, "id" | "name" | "bio" | "email" | "avatarVersion" | "socialLinks" | "resumeVersion" | "buyMeACoffeeUrl">;
 
 const sampleProfile: PortfolioProfile = {
   id: 1,
@@ -20,6 +20,7 @@ const sampleProfile: PortfolioProfile = {
   avatarVersion: null,
   socialLinks: null,
   resumeVersion: null,
+  buyMeACoffeeUrl: "https://buymeacoffee.com/gurveer88",
 };
 
 type SampleEntry = Omit<Entry, "demoVideoUrl" | "featured" | "technologies" | "codeUrl" | "color">;
@@ -49,11 +50,11 @@ async function readContent() {
   const [profile, entries] = await Promise.all([
     client.profile.findUnique({
       where: { id: 1 },
-      select: { id: true, name: true, bio: true, email: true, avatarVersion: true, socialLinks: true, resumeVersion: true },
+      select: { id: true, name: true, bio: true, email: true, avatarVersion: true, socialLinks: true, resumeVersion: true, buyMeACoffeeUrl: true },
     }),
     client.entry.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
   ]);
-  return { profile: profile ?? { id: 1, name: "Your Name", bio: "", email: "", avatarVersion: null, socialLinks: null, resumeVersion: null }, entries };
+  return { profile: profile ?? { id: 1, name: "Your Name", bio: "", email: "", avatarVersion: null, socialLinks: null, resumeVersion: null, buyMeACoffeeUrl: "https://buymeacoffee.com/gurveer88" }, entries };
 }
 
 export async function getContent({ cached = false } = {}) {

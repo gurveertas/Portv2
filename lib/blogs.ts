@@ -3,13 +3,13 @@ import type { BlogPost } from "../generated/prisma/client";
 import { db } from "./db";
 import { portfolioContentTag } from "./content";
 
-export type PublicBlogPost = Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "tags" | "publishedAt" | "updatedAt">;
+export type PublicBlogPost = Pick<BlogPost, "id" | "title" | "slug" | "excerpt" | "content" | "tags" | "publishedAt" | "updatedAt">;
 
 async function readPublishedBlogs() {
   return db().blogPost.findMany({
     where: { status: "PUBLISHED" },
     orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }],
-    select: { id: true, title: true, slug: true, excerpt: true, tags: true, publishedAt: true, updatedAt: true },
+    select: { id: true, title: true, slug: true, excerpt: true, content: true, tags: true, publishedAt: true, updatedAt: true },
   });
 }
 

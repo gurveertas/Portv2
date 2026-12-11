@@ -19,6 +19,11 @@ enum BlogStatus {
   PUBLISHED
 }
 
+enum SessionRequestStatus {
+  NEW
+  REVIEWED
+}
+
 model Profile {
   id    Int    @id
   name  String
@@ -29,6 +34,7 @@ model Profile {
   socialLinks Json?
   resume Bytes?
   resumeVersion String?
+  buyMeACoffeeUrl String?
 }
 
 model Entry {
@@ -70,4 +76,17 @@ model BlogImage {
   mimeType  String
   data      Bytes
   createdAt DateTime @default(now())
+}
+
+model SessionRequest {
+  id           String               @id @default(cuid())
+  name         String
+  email        String
+  topic        String
+  availability String
+  note         String               @default("") @db.Text
+  status       SessionRequestStatus @default(NEW)
+  createdAt    DateTime             @default(now())
+
+  @@index([status, createdAt])
 }

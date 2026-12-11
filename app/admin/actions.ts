@@ -78,12 +78,42 @@ export async function logout() {
   redirect("/admin");
 }
 
+export async function submitSessionRequest(data: FormData) {
+  const honeypot = data.get("website");
+  if (typeof honeypot === "string" && honeypot.trim()) redirect("/?session=sent#contact");
+
+  const name = typeof data.get("name") === "string" ? String(data.get("name")).trim().replace(/\s+/g, " ") : "";
+  const email = typeof data.get("email") === "string" ? String(data.get("email")).trim().toLowerCase() : "";
+  const topic = typeof data.get("topic") === "string" ? String(data.get("topic")).trim() : "";
+  const availability = typeof data.get("availability") === "string" ? String(data.get("availability")).trim() : "";
+  const note = typeof data.get("note") === "string" ? String(data.get("note")).trim() : "";
+  if (!name || name.length > 100 || !/^[\w.+%-]+@[\w.-]+\.[a-z]{2,}$/i.test(email) || email.length > 254 ||
+      !topic || topic.length > 160 || !availability || availability.length > 180 || note.length > 1200) {
+    redirect("/?session=invalid#contact");
+  }
+
+  await db().sessionRequest.create({ data: { name, email, topic, availability, note } });
+  revalidatePath("/admin");
+  redirect("/?session=sent#contact");
+}
+
+export async function updateSessionRequestStatus(data: FormData) {
+  await requireAdmin();
+  const id = field(data, "id", 40, true);
+  const status = data.get("status");
+  if (status !== "NEW" && status !== "REVIEWED") redirect("/admin?status=invalid");
+  await db().sessionRequest.update({ where: { id }, data: { status } });
+  revalidatePath("/admin");
+  redirect("/admin?status=session-updated#session-requests");
+}
+
 export async function saveProfile(data: FormData) {
   await requireAdmin();
   const name = field(data, "name", 100, true).replace(/\s+/g, " ");
   const bio = field(data, "bio", 1200);
   const email = field(data, "email", 254);
   if (email && !/^[\w.+%-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) redirect("/admin?status=invalid");
+  const buyMeACoffeeUrl = optionalLink(data, "buyMeACoffeeUrl");
 
   const socialLinks: Record<string, string> = {};
   for (const platform of socialPlatforms) {
@@ -109,7 +139,7 @@ export async function saveProfile(data: FormData) {
   }
 
   const profile = {
-    name, bio, email, ...avatar, ...resume,
+    name, bio, email, buyMeACoffeeUrl, ...avatar, ...resume,
     ...(socialPlatforms.some(({ key }) => data.has(key)) ? { socialLinks } : {}),
   };
   await db().profile.upsert({ where: { id: 1 }, create: { id: 1, ...profile }, update: profile, select: { id: true } });

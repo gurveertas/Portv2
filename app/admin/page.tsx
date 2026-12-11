@@ -6,7 +6,7 @@ import { db } from "../../lib/db";
 import { getContent, sections, type PortfolioProfile } from "../../lib/content";
 import { groupTechnologies, techCategories, techCategory, techColors, techColor } from "../../lib/tech-stack";
 import { socialLinksForProfile } from "../../lib/social-links";
-import { deleteEntry, login, logout, saveEntry, saveProfile } from "./actions";
+import { deleteEntry, login, logout, saveEntry, saveProfile, updateSessionRequestStatus } from "./actions";
 import SubmitButton from "./submit-button";
 import { ExistingBlog } from "./blog-editor";
 import { ThemeButton } from "../theme";
@@ -28,6 +28,7 @@ const messages: Record<string, string> = {
   "blog-saved": "Blog changes saved.",
   "blog-slug": "That slug is empty or already in use. Choose a different URL slug.",
   "blog-tags": "Use up to 12 tags, each no longer than 32 characters.",
+  "session-updated": "Session request updated.",
 };
 
 const groups = [
@@ -194,6 +195,10 @@ function ProfileForm({ profile }: { profile: PortfolioProfile }) {
       <form action={saveProfile} className={styles.fields}>
         <label className={styles.full}>Name <input name="name" required maxLength={100} defaultValue={profile.name} /></label>
         <label className={styles.full}>Bio <textarea name="bio" rows={4} maxLength={1200} defaultValue={profile.bio} /></label>
+        <label className={styles.full}>Buy Me a Coffee URL
+          <input name="buyMeACoffeeUrl" type="url" maxLength={2048} defaultValue={profile.buyMeACoffeeUrl ?? ""} placeholder="https://buymeacoffee.com/yourname" />
+          <small>Shows a support button below the session request form.</small>
+        </label>
         <div className={`${styles.photo} ${styles.full}`}>
           {profile.avatarVersion
             ? <img className="profile-avatar" src={`/profile-avatar/${profile.avatarVersion}`} alt="Current profile photo" width={64} height={64} />
@@ -238,7 +243,11 @@ async function Editor() {
   }
 
   const { profile, entries } = content;
-  const blogs = await db().blogPost.findMany({ orderBy: [{ updatedAt: "desc" }], select: { id: true, title: true, slug: true, status: true, updatedAt: true } });
+  const [blogs, sessionRequests] = await Promise.all([
+    db().blogPost.findMany({ orderBy: [{ updatedAt: "desc" }], select: { id: true, title: true, slug: true, status: true, updatedAt: true } }),
+    db().sessionRequest.findMany({ orderBy: [{ createdAt: "desc" }], take: 50 }),
+  ]);
+  const newSessionRequests = sessionRequests.filter(({ status }) => status === "NEW").length;
   const lists = groups.map((group) => ({ ...group, entries: entries.filter((entry) => entry.kind === group.kind) }));
 
   return (
@@ -251,6 +260,7 @@ async function Editor() {
             <a key={id} href={"#" + id}>{sections[kind]} <span className={styles.count}>{entries.length}</span></a>
           ))}
           <a href="#blogs">Blogs <span className={styles.count}>{blogs.length}</span></a>
+          <a href="#session-requests">Session requests <span className={styles.count}>{newSessionRequests}</span></a>
         </nav>
         <div className={styles.panels}>
           <ProfileForm profile={profile} />
@@ -264,6 +274,31 @@ async function Editor() {
               {blogs.length > 0 && <h3 className={styles.blogListHeading}>Saved articles</h3>}
               {blogs.map((post) => <ExistingBlog key={post.id} post={post} />)}
             </div>
+          </section>
+          <section id="session-requests" className={styles.panel} aria-labelledby="session-requests-heading">
+            <h2 id="session-requests-heading">One-on-one session requests</h2>
+            <p className={styles.empty}>New requests appear here. Reply by email to confirm a time with the person.</p>
+            {sessionRequests.length ? <div className={styles.sessionRequestList}>
+              {sessionRequests.map((request) => (
+                <article className={styles.sessionRequest} key={request.id}>
+                  <div className={styles.sessionRequestHeader}>
+                    <div><strong>{request.name}</strong><span data-status={request.status}>{request.status === "NEW" ? "New" : "Reviewed"}</span></div>
+                    <time dateTime={request.createdAt.toISOString()}>{request.createdAt.toLocaleString()}</time>
+                  </div>
+                  <p><strong>Topic:</strong> {request.topic}</p>
+                  <p><strong>Availability:</strong> {request.availability}</p>
+                  {request.note && <p className={styles.sessionRequestNote}>{request.note}</p>}
+                  <div className={styles.sessionRequestActions}>
+                    <a href={`mailto:${encodeURIComponent(request.email)}?subject=${encodeURIComponent("One-on-one session")}`}>{request.email}</a>
+                    <form action={updateSessionRequestStatus}>
+                      <input type="hidden" name="id" value={request.id} />
+                      <input type="hidden" name="status" value={request.status === "NEW" ? "REVIEWED" : "NEW"} />
+                      <SubmitButton variant="secondary" pendingLabel="Updating…">{request.status === "NEW" ? "Mark reviewed" : "Mark new"}</SubmitButton>
+                    </form>
+                  </div>
+                </article>
+              ))}
+            </div> : <p className={styles.empty}>No session requests yet.</p>}
           </section>
         </div>
       </div>
