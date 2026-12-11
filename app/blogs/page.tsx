@@ -22,7 +22,7 @@ export default async function BlogsPage() {
     getContent({ cached: true }).catch(() => null),
   ]);
   const profile = siteContent?.profile;
-  const interests = ["Backend engineering", "AI", "Music", "Fitness", "Reading"];
+  const interests = profile?.interests ?? [];
 
   return <main className="blogs-index wrap">
     <nav className="blogs-page-nav" aria-label="Blog navigation">
@@ -45,24 +45,26 @@ export default async function BlogsPage() {
             const published = new Date(String(blog.publishedAt ?? blog.updatedAt));
             const preview = blogPreviewImage(blog.content);
             return <article className="blog-card" key={blog.id}>
-              <div className="blog-card-copy">
-                <div className="blog-card-meta">
-                  <time dateTime={published.toISOString()}>
-                    {published.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}
-                  </time>
-                  {blog.tags[0] && <span>{blog.tags[0]}</span>}
+              <Link className="blog-card-link" href={`/blogs/${blog.slug}`} aria-label={`Read article: ${blog.title}`}>
+                <div className="blog-card-copy">
+                  <div className="blog-card-meta">
+                    <time dateTime={published.toISOString()}>
+                      {published.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}
+                    </time>
+                    {blog.tags[0] && <span>{blog.tags[0]}</span>}
+                  </div>
+                  <h2>{blog.title}</h2>
+                  {blog.excerpt && <p>{blog.excerpt}</p>}
+                  {blog.tags.length > 0 && <ul className="blog-tags" aria-label="Topics">
+                    {blog.tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
+                  </ul>}
+                  <span className="blog-read-link">Read article <span aria-hidden="true">↗</span></span>
                 </div>
-                <h2><Link href={`/blogs/${blog.slug}`}>{blog.title}</Link></h2>
-                {blog.excerpt && <p>{blog.excerpt}</p>}
-                {blog.tags.length > 0 && <ul className="blog-tags" aria-label="Topics">
-                  {blog.tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
-                </ul>}
-                <Link className="blog-read-link" href={`/blogs/${blog.slug}`}>Read article <span aria-hidden="true">↗</span></Link>
-              </div>
-              <Link className="blog-cover" href={`/blogs/${blog.slug}`} aria-label={`Read ${blog.title}`}>
-                {preview
-                  ? <img src={preview.src} alt={preview.alt} loading="lazy" />
-                  : <span className="blog-cover-placeholder"><small>{blog.tags[0] ?? "Notes"}</small><strong>{blog.title}</strong></span>}
+                <div className="blog-cover">
+                  {preview
+                    ? <img src={preview.src} alt={preview.alt} loading="lazy" />
+                    : <span className="blog-cover-placeholder"><small>{blog.tags[0] ?? "Notes"}</small><strong>{blog.title}</strong></span>}
+                </div>
               </Link>
             </article>;
           })}
@@ -74,10 +76,10 @@ export default async function BlogsPage() {
           : <div className="blog-author-avatar blog-author-initial" aria-hidden="true">{(profile?.name || "G").trim().charAt(0).toUpperCase()}</div>}
         <h2>{profile?.name || "Gurveerpartap Singh"}</h2>
         {profile?.bio && <p className="blog-author-bio">{profile.bio}</p>}
-        <div className="blog-author-interests">
+        {interests.length > 0 && <div className="blog-author-interests">
           <h3>Interests &amp; hobbies</h3>
           <ul>{interests.map((interest) => <li key={interest}>{interest}</li>)}</ul>
-        </div>
+        </div>}
       </aside>
     </div>
   </main>;

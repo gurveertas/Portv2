@@ -12,6 +12,7 @@ import { parseDemoVideo } from "../../lib/demo-video";
 import { parseSocialLink, socialPlatforms } from "../../lib/social-links";
 import { createHash, randomUUID } from "node:crypto";
 import { slugify } from "../../lib/markdown";
+import { sendSessionRequestEmails } from "../../lib/email-notifications";
 
 function field(data: FormData, name: string, max: number, required = false) {
   const raw = data.get(name);
@@ -92,7 +93,17 @@ export async function submitSessionRequest(data: FormData) {
     redirect("/?session=invalid#contact");
   }
 
-  await db().sessionRequest.create({ data: { name, email, topic, availability, note } });
+  try {
+    await db().sessionRequest.create({ data: { name, email, topic, availability, note } });
+  } catch {
+    console.error("Session request could not be saved.");
+    redirect("/?session=error#contact");
+  }
+  try {
+    await sendSessionRequestEmails({ name, email, topic, availability, note });
+  } catch {
+    console.error("Session request email notifications could not be sent.");
+  }
   revalidatePath("/admin");
   redirect("/?session=sent#contact");
 }
@@ -112,10 +123,16 @@ export async function saveProfile(data: FormData) {
   const name = field(data, "name", 100, true).replace(/\s+/g, " ");
   const bio = field(data, "bio", 1200);
   const email = field(data, "email", 254);
+  const interestInput = field(data, "interests", 1000);
+  const interests = [...new Map(interestInput.split(/\r?\n/)
+    .map((interest) => interest.trim().replace(/\s+/g, " "))
+    .filter(Boolean)
+    .map((interest) => [interest.toLocaleLowerCase(), interest])).values()];
+  if (interests.length > 16 || interests.some((interest) => interest.length > 60)) redirect("/admin?status=invalid");
   if (email && !/^[\w.+%-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) redirect("/admin?status=invalid");
   const buyMeACoffeeUrl = optionalLink(data, "buyMeACoffeeUrl");
 
-  const socialLinks: Record<string, string> = {};
+  const socialLinks: Record<string, string | string[]> = {};
   for (const platform of socialPlatforms) {
     const value = field(data, platform.key, 2048);
     if (!value) continue;
@@ -140,7 +157,7 @@ export async function saveProfile(data: FormData) {
 
   const profile = {
     name, bio, email, buyMeACoffeeUrl, ...avatar, ...resume,
-    ...(socialPlatforms.some(({ key }) => data.has(key)) ? { socialLinks } : {}),
+    ...(socialPlatforms.some(({ key }) => data.has(key)) ? { socialLinks: { ...socialLinks, interests } } : {}),
   };
   await db().profile.upsert({ where: { id: 1 }, create: { id: 1, ...profile }, update: profile, select: { id: true } });
   saved();

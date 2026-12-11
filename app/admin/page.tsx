@@ -195,6 +195,10 @@ function ProfileForm({ profile }: { profile: PortfolioProfile }) {
       <form action={saveProfile} className={styles.fields}>
         <label className={styles.full}>Name <input name="name" required maxLength={100} defaultValue={profile.name} /></label>
         <label className={styles.full}>Bio <textarea name="bio" rows={4} maxLength={1200} defaultValue={profile.bio} /></label>
+        <label className={styles.full}>Interests &amp; hobbies
+          <textarea name="interests" rows={3} maxLength={1000} defaultValue={profile.interests.join("\n")} placeholder={"Backend engineering\nAI\nMusic"} />
+          <small>Enter one interest per line. Up to 16 items.</small>
+        </label>
         <label className={styles.full}>Buy Me a Coffee URL
           <input name="buyMeACoffeeUrl" type="url" maxLength={2048} defaultValue={profile.buyMeACoffeeUrl ?? ""} placeholder="https://buymeacoffee.com/yourname" />
           <small>Shows a support button below the session request form.</small>

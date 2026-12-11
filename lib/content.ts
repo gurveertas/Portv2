@@ -10,13 +10,24 @@ export const sections = {
   FAQ: "Questions",
 } as const;
 
-export type PortfolioProfile = Pick<Profile, "id" | "name" | "bio" | "email" | "avatarVersion" | "socialLinks" | "resumeVersion" | "buyMeACoffeeUrl">;
+export type PortfolioProfile = Pick<Profile, "id" | "name" | "bio" | "email" | "avatarVersion" | "socialLinks" | "resumeVersion" | "buyMeACoffeeUrl"> & { interests: string[] };
+
+const defaultInterests = ["Backend engineering", "AI", "Music", "Fitness", "Reading"];
+
+function interestsFromProfileSettings(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return defaultInterests;
+  const interests = (value as Record<string, unknown>).interests;
+  return Array.isArray(interests)
+    ? interests.filter((interest): interest is string => typeof interest === "string").slice(0, 16)
+    : defaultInterests;
+}
 
 const sampleProfile: PortfolioProfile = {
   id: 1,
   name: "Your Name",
   bio: "I build for the web. This is a collection of what I’ve worked on, what I’m learning, and the tools I reach for along the way.",
   email: "",
+  interests: defaultInterests,
   avatarVersion: null,
   socialLinks: null,
   resumeVersion: null,
@@ -47,14 +58,17 @@ export const portfolioContentTag = "portfolio-content";
 
 async function readContent() {
   const client = db();
-  const [profile, entries] = await Promise.all([
+  const [storedProfile, entries] = await Promise.all([
     client.profile.findUnique({
       where: { id: 1 },
       select: { id: true, name: true, bio: true, email: true, avatarVersion: true, socialLinks: true, resumeVersion: true, buyMeACoffeeUrl: true },
     }),
     client.entry.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
   ]);
-  return { profile: profile ?? { id: 1, name: "Your Name", bio: "", email: "", avatarVersion: null, socialLinks: null, resumeVersion: null, buyMeACoffeeUrl: "https://buymeacoffee.com/gurveer88" }, entries };
+  const profile = storedProfile
+    ? { ...storedProfile, interests: interestsFromProfileSettings(storedProfile.socialLinks) }
+    : { id: 1, name: "Your Name", bio: "", email: "", interests: defaultInterests, avatarVersion: null, socialLinks: null, resumeVersion: null, buyMeACoffeeUrl: "https://buymeacoffee.com/gurveer88" };
+  return { profile, entries };
 }
 
 export async function getContent({ cached = false } = {}) {
@@ -63,7 +77,7 @@ export async function getContent({ cached = false } = {}) {
   try {
     if (!cached) return await readContent();
     const databaseKey = createHash("sha256").update(url).digest("hex");
-    return await unstable_cache(readContent, [portfolioContentTag, "social-links", databaseKey], {
+    return await unstable_cache(readContent, [portfolioContentTag, "profile-interests", databaseKey], {
       tags: [portfolioContentTag],
       revalidate: 600,
     })();

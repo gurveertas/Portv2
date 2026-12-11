@@ -29,6 +29,7 @@ model Profile {
   name  String
   bio   String
   email String
+  interests String[] @default(["Backend engineering", "AI", "Music", "Fitness", "Reading"])
   avatar Bytes?
   avatarVersion String?
   socialLinks Json?

@@ -8,6 +8,7 @@ import { socialLinksForProfile } from "../lib/social-links";
 import { techColor } from "../lib/tech-stack";
 import { submitSessionRequest } from "./admin/actions";
 import DemoLoop from "./demo-loop";
+import SessionSubmitButton from "./session-submit-button";
 import HeroBio from "./hero-bio";
 import PortfolioInteractions from "./portfolio-interactions";
 import PortfolioSnowfall from "./portfolio-snowfall";
@@ -83,7 +84,7 @@ function SocialNav({ profile }: { profile: PortfolioProfile }) {
   );
 }
 
-export default function Portfolio({ profile, entries, github, sessionStatus }: { profile: PortfolioProfile; entries: Entry[]; github: ReactNode; sessionStatus?: "sent" | "invalid" }) {
+export default function Portfolio({ profile, entries, github, sessionStatus }: { profile: PortfolioProfile; entries: Entry[]; github: ReactNode; sessionStatus?: "sent" | "invalid" | "error" }) {
   const experience = entries.filter(({ kind }) => kind === "EXPERIENCE");
   const projects = entries.filter(({ kind }) => kind === "PROJECT");
   const stack = entries.filter(({ kind }) => kind === "TECH");
@@ -169,10 +170,11 @@ export default function Portfolio({ profile, entries, github, sessionStatus }: {
               <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
               <label className="session-form-wide">What would you like to talk about?<input name="topic" required maxLength={160} placeholder="A project, an idea, career advice…" /></label>
               <label className="session-form-wide">When are you usually available?<input name="availability" required maxLength={180} placeholder="Include your timezone, e.g. weekday evenings IST" /></label>
-              <button className="session-submit" type="submit">Request a session <span aria-hidden="true">↗</span></button>
+              <SessionSubmitButton />
             </form>
             {sessionStatus === "sent" && <p className="session-feedback" role="status">Thanks — your request is in. I’ll get back to you by email to confirm a time.</p>}
             {sessionStatus === "invalid" && <p className="session-feedback session-feedback-error" role="alert">Please check the form and try again.</p>}
+            {sessionStatus === "error" && <p className="session-feedback session-feedback-error" role="alert">Your request couldn’t be submitted. Please try again in a moment.</p>}
             {profile.buyMeACoffeeUrl && <div className="coffee-support">
               <span>If you’d like to support my work</span>
               <a href={profile.buyMeACoffeeUrl} target="_blank" rel="noreferrer">
