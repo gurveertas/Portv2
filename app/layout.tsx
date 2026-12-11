@@ -6,6 +6,9 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Portfolio",
   description: "Experience, projects, and the tools behind them.",
+  verification: {
+    google: "uHMFsRZ4I6TjcvpgxXFfg8ctEDKfap4MkOgbRwi0DPo",
+  },
 };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
