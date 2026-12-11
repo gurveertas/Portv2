@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { Analytics } from "@vercel/analytics/next";
 import { isTheme, themeKey } from "../lib/theme";
 import "./globals.css";
 
@@ -16,6 +17,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   return (
     <html lang="en" data-scroll-behavior="smooth" data-theme={isTheme(savedTheme) ? savedTheme : undefined} suppressHydrationWarning>
       <body>
+        <Analytics />
         <script src="/theme-preference.js" async />
         {children}
       </body>
