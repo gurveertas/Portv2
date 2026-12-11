@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EntryKind {
+  EXPERIENCE
+  PROJECT
+  TECH
+  FAQ
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Profile {
+  id    Int    @id
+  name  String
+  bio   String
+  email String
+  avatar Bytes?
+  avatarVersion String?
+  socialLinks Json?
+  resume Bytes?
+  resumeVersion String?
+}
+
+model Entry {
+  id          String    @id @default(cuid())
+  kind        EntryKind
+  title       String
+  subtitle    String
+  description String
+  url         String
+  position    Int       @default(0)
+  category    String?
+  demoVideoUrl String?
+  featured    Boolean   @default(false)
+  technologies String[] @default([])
+  codeUrl     String?
+  color       String?
+
+  @@index([kind, position])
+}
+
+model BlogPost {
+  id          String     @id @default(cuid())
+  title       String
+  slug        String     @unique
+  excerpt     String     @default("")
+  content     String     @db.Text
+  tags        String[]   @default([])
+  status      BlogStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([status, publishedAt])
+}
