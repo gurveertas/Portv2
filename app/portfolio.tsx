@@ -19,10 +19,12 @@ import { ThemeButton } from "./theme";
 function ExperienceCard({ entry }: { entry: Entry }) {
   return (
     <article className="card">
+      <Link className="card-detail-link" href={`/experience/${entry.id}`} aria-label={`View details for ${entry.title}`}><span className="sr-only">View details for {entry.title}</span></Link>
       {entry.subtitle && <p className="eyebrow">{entry.subtitle}</p>}
       <h3>{entry.title}</h3>
       {entry.description && <p className="description">{entry.description}</p>}
       {entry.url && <a className="portfolio-link" href={entry.url}>Visit {entry.title} <span aria-hidden="true">↗</span></a>}
+      <span className="card-detail-cue" aria-hidden="true">More details ↗</span>
     </article>
   );
 }
@@ -32,10 +34,11 @@ function ProjectCard({ entry }: { entry: Entry }) {
   const technologies = entry.technologies ?? [];
   return (
     <article className="card project-card">
+      <Link className="card-detail-link" href={`/projects/${entry.id}`} aria-label={`View details for ${entry.title}`}><span className="sr-only">View details for {entry.title}</span></Link>
       <div className="project-card-layout" data-with-demo={demo ? "" : undefined}>
         {demo && (
           demo.type === "youtube"
-            ? <a className="project-demo" href={demo.url} aria-label={`Watch ${entry.title} demo on YouTube`}>
+            ? <a className="project-demo" href={demo.url} aria-label={`Watch ${entry.title} demo on YouTube`} target="_blank" rel="noreferrer">
               <img src={demo.thumbnail} alt="" width={320} height={180} loading="lazy" />
               <span className="project-demo-control" aria-hidden="true">↗</span>
             </a>
@@ -56,6 +59,7 @@ function ProjectCard({ entry }: { entry: Entry }) {
             {entry.url
               ? <a href={entry.url}>Live demo <span aria-hidden="true">↗</span></a>
               : <span className="project-offline">No live link</span>}
+            <span className="project-detail-cue" aria-hidden="true">Details ↗</span>
           </div>
         </div>
       </div>

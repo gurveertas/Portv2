@@ -44,6 +44,7 @@ model Entry {
   title       String
   subtitle    String
   description String
+  longDescription String   @default("") @db.Text
   url         String
   position    Int       @default(0)
   category    String?

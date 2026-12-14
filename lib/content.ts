@@ -42,7 +42,7 @@ const sampleProfile: PortfolioProfile = {
   buyMeACoffeeUrl: "https://buymeacoffee.com/gurveer88",
 };
 
-type SampleEntry = Omit<Entry, "demoVideoUrl" | "featured" | "technologies" | "codeUrl" | "color">;
+type SampleEntry = Omit<Entry, "demoVideoUrl" | "featured" | "technologies" | "codeUrl" | "color" | "longDescription">;
 
 const sampleEntries: SampleEntry[] = [
   { id: "exp-1", kind: "EXPERIENCE", title: "Independent development", subtitle: "2025 — Present", description: "Building web projects from concept to release, with a focus on clear interfaces and maintainable code.", url: "", position: 0, category: null },
@@ -59,7 +59,7 @@ const sampleEntries: SampleEntry[] = [
 export const sampleContent = {
   profile: sampleProfile,
   entries: sampleEntries.map((entry): Entry => ({
-    ...entry, demoVideoUrl: null, featured: false, technologies: [], codeUrl: null, color: null,
+    ...entry, demoVideoUrl: null, featured: false, technologies: [], codeUrl: null, color: null, longDescription: "",
   })),
 };
 export const portfolioContentTag = "portfolio-content";

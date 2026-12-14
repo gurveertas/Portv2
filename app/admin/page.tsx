@@ -68,6 +68,11 @@ function EntryForm({ kind, entry, add }: { kind: EntryKind; entry?: Entry; add: 
           <input name="subtitle" maxLength={120} defaultValue={entry?.subtitle} />
         </label>
         <label className={styles.full}>Description <textarea name="description" rows={3} maxLength={1000} defaultValue={entry?.description} /></label>
+        <label className={styles.full}>Detailed page content
+          <textarea name="longDescription" rows={8} maxLength={12000} defaultValue={entry?.longDescription ?? ""}
+            placeholder={"Add the full story, outcomes, responsibilities, or implementation notes…\n\nMarkdown formatting is supported."} />
+          <small>Shown on this entry’s detail page. Markdown is supported.</small>
+        </label>
         <label>{kind === "PROJECT" ? "Live project URL" : "Link"} <input name="url" type="url" maxLength={2048} defaultValue={entry?.url} /></label>
         <label>Display order <input name="position" type="number" required min={0} max={9999} defaultValue={entry?.position ?? 0} /></label>
       </>}

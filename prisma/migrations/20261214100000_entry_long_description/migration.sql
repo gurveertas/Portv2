@@ -1,0 +1,2 @@
+ALTER TABLE "Entry"
+ADD COLUMN "longDescription" TEXT NOT NULL DEFAULT '';

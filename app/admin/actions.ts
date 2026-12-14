@@ -200,13 +200,14 @@ export async function saveEntry(data: FormData) {
 
   const subtitle = field(data, "subtitle", 120);
   const description = field(data, "description", 1000);
+  const longDescription = field(data, "longDescription", 12000);
   const url = optionalLink(data, "url");
 
   const order = field(data, "position", 5, true);
   if (!/^\d{1,4}$/.test(order)) redirect("/admin?status=invalid");
 
   const entry = {
-    kind: kind as EntryKind, title, subtitle, description,
+    kind: kind as EntryKind, title, subtitle, description, longDescription,
     category: kind === "TECH" ? techCategory(field(data, "category", 60)) : null,
     color: null,
     ...(kind === "PROJECT" ? projectDetails(data) : {}),
@@ -215,6 +216,7 @@ export async function saveEntry(data: FormData) {
   if (id) {
     const result = await db().entry.updateMany({ where: { id }, data: entry });
     if (!result.count) redirect("/admin?status=missing");
+    revalidatePath(`/${kind === "PROJECT" ? "projects" : "experience"}/${id}`);
   } else {
     await db().entry.create({ data: entry });
   }
