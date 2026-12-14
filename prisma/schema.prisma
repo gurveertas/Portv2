@@ -91,3 +91,17 @@ model SessionRequest {
 
   @@index([status, createdAt])
 }
+
+model PortfolioVisitor {
+  visitorId  String   @id @db.VarChar(36)
+  source     String   @default("Direct / untagged") @db.VarChar(120)
+  lastPath   String   @default("/") @db.VarChar(2048)
+  referrer   String?  @db.VarChar(255)
+  ipAddress  String?  @db.VarChar(45)
+  firstSeenAt DateTime @default(now()) @db.Timestamptz(3)
+  lastSeenAt  DateTime @default(now()) @db.Timestamptz(3)
+  visitCount Int      @default(1)
+
+  @@index([source, lastSeenAt])
+  @@index([lastSeenAt])
+}

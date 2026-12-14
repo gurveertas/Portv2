@@ -11,6 +11,7 @@ import SubmitButton from "./submit-button";
 import { ExistingBlog } from "./blog-editor";
 import { ThemeButton } from "../theme";
 import styles from "./editor.module.css";
+import type { PortfolioVisitor } from "../../generated/prisma/client";
 
 export const metadata: Metadata = { title: "Portfolio editor", robots: { index: false, follow: false } };
 
@@ -259,6 +260,19 @@ async function Editor() {
     db().blogPost.findMany({ orderBy: [{ updatedAt: "desc" }], select: { id: true, title: true, slug: true, status: true, updatedAt: true } }),
     db().sessionRequest.findMany({ orderBy: [{ createdAt: "desc" }], take: 50 }),
   ]);
+  let analyticsAvailable = true;
+  let visitorCount = 0;
+  let visitorsBySource: { source: string; _count: { visitorId: number } }[] = [];
+  let recentVisitors: PortfolioVisitor[] = [];
+  try {
+    [visitorCount, visitorsBySource, recentVisitors] = await Promise.all([
+      db().portfolioVisitor.count(),
+      db().portfolioVisitor.groupBy({ by: ["source"], _count: { visitorId: true }, orderBy: { _count: { visitorId: "desc" } } }),
+      db().portfolioVisitor.findMany({ orderBy: { lastSeenAt: "desc" }, take: 50 }),
+    ]);
+  } catch {
+    analyticsAvailable = false;
+  }
   const newSessionRequests = sessionRequests.filter(({ status }) => status === "NEW").length;
   const lists = groups.map((group) => ({ ...group, entries: entries.filter((entry) => entry.kind === group.kind) }));
 
@@ -268,6 +282,7 @@ async function Editor() {
       <div className={styles.workspace}>
         <nav className={styles.navigation} aria-label="Editor sections">
           <a href="#profile">Profile</a>
+          <a href="#analytics">Analytics</a>
           {lists.map(({ id, kind, entries }) => (
             <a key={id} href={"#" + id}>{sections[kind]} <span className={styles.count}>{entries.length}</span></a>
           ))}
@@ -276,6 +291,37 @@ async function Editor() {
         </nav>
         <div className={styles.panels}>
           <ProfileForm profile={profile} />
+          <section id="analytics" className={styles.panel} aria-labelledby="analytics-heading">
+            <h2 id="analytics-heading">Visitor analytics</h2>
+            <p className={styles.empty}>Visitors are grouped by their current saved UTM source. A browser ID is stored locally so repeat visits and source changes can be recognized.</p>
+            {analyticsAvailable ? <>
+              <div className={styles.analyticsSummary}>
+                <article><strong>{visitorCount.toLocaleString()}</strong><span>Unique browser IDs</span></article>
+                <article><strong>{visitorsBySource.length.toLocaleString()}</strong><span>Traffic sources</span></article>
+              </div>
+              <h3 className={styles.analyticsSubheading}>Sources</h3>
+              {visitorsBySource.length ? <div className={styles.analyticsSources}>
+                {visitorsBySource.map(({ source, _count }) => <div key={source}>
+                  <span>{source}</span><strong>{_count.visitorId.toLocaleString()}</strong>
+                </div>)}
+              </div> : <p className={styles.empty}>No visitors recorded yet.</p>}
+              <h3 className={styles.analyticsSubheading}>Recent visitors</h3>
+              {recentVisitors.length ? <div className={styles.visitorTableWrap}>
+                <table className={styles.visitorTable}>
+                  <thead><tr><th>Source</th><th>Last page</th><th>Referrer</th><th>IP address</th><th>Last seen</th><th>Visits</th></tr></thead>
+                  <tbody>{recentVisitors.map((visitor) => <tr key={visitor.visitorId}>
+                    <td>{visitor.source}</td>
+                    <td><code>{visitor.lastPath}</code></td>
+                    <td>{visitor.referrer ?? "Direct"}</td>
+                    <td><code>{visitor.ipAddress ?? "Unavailable"}</code></td>
+                    <td><time dateTime={visitor.lastSeenAt.toISOString()}>{visitor.lastSeenAt.toLocaleString()}</time></td>
+                    <td>{visitor.visitCount.toLocaleString()}</td>
+                  </tr>)}</tbody>
+                </table>
+              </div> : <p className={styles.empty}>No visitor records yet.</p>}
+              <p className={styles.analyticsNote}>IP addresses come from hosting request headers when available. VPNs and proxies may show a shared or masked address.</p>
+            </> : <p className={styles.notice} role="status">Visitor analytics is waiting for its database migration. Run <code>pnpm run db:deploy</code> to create the visitor table.</p>}
+          </section>
           {lists.map((list) => <EntrySection key={list.id} {...list} />)}
           <section id="blogs" className={styles.panel} aria-labelledby="blogs-heading">
             <div className={styles.blogListHeader}>

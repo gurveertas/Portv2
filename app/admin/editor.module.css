@@ -68,7 +68,7 @@
 .navigation a:hover, .workspace:has(#profile:target) a[href="#profile"],
 .workspace:has(#experience:target) a[href="#experience"], .workspace:has(#projects:target) a[href="#projects"],
 .workspace:has(#tech-stack:target) a[href="#tech-stack"], .workspace:has(#questions:target) a[href="#questions"],
-.workspace:has(#blogs:target) a[href="#blogs"] { background: var(--tint); color: var(--accent); }
+.workspace:has(#blogs:target) a[href="#blogs"], .workspace:has(#analytics:target) a[href="#analytics"] { background: var(--tint); color: var(--accent); }
 .count { color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
 .panels { min-width: 0; display: grid; gap: 1.25rem; }
 .panel {
@@ -249,6 +249,21 @@
 .categoryGroup { display: grid; gap: 0.55rem; margin-bottom: 0.45rem; }
 .categoryGroup h3 { margin: 0; color: var(--muted); font-size: 0.875rem; }
 .empty { margin: 0 0 0.3rem; }
+.analyticsSummary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-block: 1rem 1.35rem; }
+.analyticsSummary article { display: grid; gap: 0.2rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--field); }
+.analyticsSummary strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+.analyticsSummary span, .analyticsNote { color: var(--muted); font-size: 0.8rem; }
+.analyticsSubheading { margin: 1.35rem 0 0.6rem; font-size: 0.95rem; }
+.analyticsSources { display: grid; gap: 0.45rem; }
+.analyticsSources > div { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+.analyticsSources strong { font-variant-numeric: tabular-nums; }
+.visitorTableWrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 0.75rem; }
+.visitorTable { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+.visitorTable th, .visitorTable td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+.visitorTable th { background: var(--field); font-size: 0.73rem; white-space: nowrap; }
+.visitorTable tr:last-child td { border-bottom: 0; }
+.visitorTable code { font-size: 0.75rem; }
+.analyticsNote { margin: 0.75rem 0 0; line-height: 1.5; }
 .entry { border: 1px solid var(--border); border-radius: 0.75rem; }
 .entry > summary {
   display: flex;
