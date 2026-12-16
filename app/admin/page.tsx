@@ -257,7 +257,7 @@ function ProfileForm({ profile }: { profile: PortfolioProfile }) {
 async function Editor() {
   const content = await getContent();
   if (!content) {
-    return <p className={styles.notice} role="alert">PostgreSQL rejected the database credentials. Update DATABASE_URL in .env and restart the server.</p>;
+    return <p className={styles.notice} role="alert">The portfolio database is unavailable. Check the DATABASE_URL host, connection, and credentials, then try again.</p>;
   }
 
   const { profile, entries } = content;

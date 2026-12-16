@@ -90,7 +90,7 @@ export async function getContent({ cached = false } = {}) {
       revalidate: 600,
     })();
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "P1000") return null;
+    if (error instanceof Error && "code" in error && ["P1000", "P1001"].includes(String(error.code))) return null;
     throw error;
   }
 }
