@@ -3,16 +3,17 @@ import { cookies } from "next/headers";
 
 const cookieName = "portfolio-admin";
 const sessionSeconds = 8 * 60 * 60;
+const maxAccessKeyLength = 1024;
 
 function accessKey() {
   const key = process.env.ADMIN_ACCESS_KEY;
-  return key && /^[A-Za-z0-9_-]{43,128}$/.test(key) ? key : undefined;
+  return key && key.length <= maxAccessKeyLength ? key : undefined;
 }
 
 export function adminConfigurationIssue() {
   if (!process.env.DATABASE_URL) return "Set DATABASE_URL in .env and restart the server.";
   if (!process.env.ADMIN_ACCESS_KEY) return "Set ADMIN_ACCESS_KEY in .env and restart the server.";
-  if (!accessKey()) return "ADMIN_ACCESS_KEY has an invalid format. Generate a new key using the command in the README, update .env, and restart the server.";
+  if (!accessKey()) return "ADMIN_ACCESS_KEY must be 1024 characters or fewer. Update .env and restart the server.";
 }
 
 function sameValue(first: string, second: string) {
@@ -26,7 +27,7 @@ function sign(expiration: string, key: string) {
 
 export async function beginSession(candidate: string) {
   const key = accessKey();
-  if (!process.env.DATABASE_URL || !key || candidate.length > 128 || !sameValue(candidate, key)) return false;
+  if (!process.env.DATABASE_URL || !key || !candidate || candidate.length > maxAccessKeyLength || !sameValue(candidate, key)) return false;
 
   const expiration = String(Math.floor(Date.now() / 1000) + sessionSeconds);
   (await cookies()).set(cookieName, `${expiration}.${sign(expiration, key)}`, {

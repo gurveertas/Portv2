@@ -16,7 +16,7 @@ Visit [localhost:3000](http://localhost:3000). With no database URL, the homepag
 ## Connect PostgreSQL and edit content
 
 1. Copy `.env.example` to `.env` and set `DATABASE_URL` to your PostgreSQL connection string.
-2. Generate an access key and paste the output into `ADMIN_ACCESS_KEY` in `.env`. Keep the key private.
+2. Set any nonempty key of up to 1024 characters as `ADMIN_ACCESS_KEY` in `.env`. A randomly generated key is recommended. Keep it private.
 
    ```sh
    node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"

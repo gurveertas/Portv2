@@ -182,7 +182,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             {configurationIssue ? <p role="alert">{configurationIssue}</p> : (
               <form className={styles.signInForm} action={login}>
                 <label>Admin access key
-                  <input name="accessKey" type="password" autoComplete="current-password" required maxLength={128} />
+                  <input name="accessKey" type="password" autoComplete="current-password" required maxLength={1024} />
                 </label>
                 <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
               </form>
